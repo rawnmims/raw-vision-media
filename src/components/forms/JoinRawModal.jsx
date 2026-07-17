@@ -174,7 +174,7 @@ export default function JoinRawModal({ isOpen, onClose }) {
                       <label className={labelClass}>College Email *</label>
                       <input
                         name="college_email" type="email" value={form.college_email} onChange={handleChange} onBlur={handleBlur}
-                        required placeholder="yourname@nmims.in"
+                        placeholder="yourname@nmims.in"
                         className={inputClass('college_email')}
                       />
                       <FieldError field="college_email" />
