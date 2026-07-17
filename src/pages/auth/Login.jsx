@@ -5,7 +5,7 @@ import { Eye, EyeOff, ArrowRight } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useTheme } from '../../context/ThemeContext'
 import ThemeToggle from '../../components/common/ThemeToggle'
-import heroVideo from '../../assets/hero-video.mp4'
+import { HERO_VIDEO_URL } from '../../utils/constants'
 import rLogo from '../../assets/r.png'
 import aLogo from '../../assets/a.png'
 import wLogo from '../../assets/w.png'
@@ -100,7 +100,7 @@ export default function Login() {
       {/* Left — Cinematic Video Panel (desktop only) */}
       <div className="hidden lg:flex lg:w-1/2 lg:fixed lg:left-0 lg:top-0 lg:h-screen relative overflow-hidden bg-raw-black">
         <video className="absolute inset-0 w-full h-full object-cover" autoPlay loop muted playsInline preload="auto">
-          <source src={heroVideo} type="video/mp4" />
+          <source src={HERO_VIDEO_URL} type="video/mp4" />
         </video>
         <div className="absolute inset-0 bg-gradient-to-br from-black/75 via-black/45 to-black/65" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />

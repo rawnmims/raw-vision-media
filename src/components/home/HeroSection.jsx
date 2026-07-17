@@ -5,7 +5,7 @@ import Swal from 'sweetalert2'
 import JoinRawModal from '../forms/JoinRawModal'
 import CoverageModal from '../forms/CoverageModal'
 import { formService } from '../../services/formService'
-import heroVideo from '../../assets/hero-video.mp4'
+import { HERO_VIDEO_URL } from '../../utils/constants'
 import rLogo from '../../assets/r.png'
 import aLogo from '../../assets/a.png'
 import wLogo from '../../assets/w.png'
@@ -75,7 +75,7 @@ export default function HeroSection() {
           playsInline
           preload="auto"
         >
-          <source src={heroVideo} type="video/mp4" />
+          <source src={HERO_VIDEO_URL} type="video/mp4" />
         </video>
 
         {/* ── Overlays ────────────────────────────────────── */}

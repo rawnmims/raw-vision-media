@@ -8,7 +8,7 @@ export const DEPARTMENTS = [
   'Data Handling',
   'Marketing'
 ]
-
+export const HERO_VIDEO_URL = "https://res.cloudinary.com/cece1woy/video/upload/f_auto,q_auto/v1784297241/hero-video_cavvzc.mp4";
 export const ROLES = ['student', 'faculty', 'external', 'admin']
 
 export const EVENT_CATEGORIES = [
