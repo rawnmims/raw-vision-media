@@ -60,8 +60,8 @@ const LinkedinSVG = () => (
 /* ─── social links — swap hrefs for the real club accounts ─── */
 const SOCIALS = [
   { label: 'Instagram', href: 'https://www.instagram.com/rawvisionmedia?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==', Icon: InstagramSVG },
-  { label: 'YouTube',   href: 'https://youtube.com',   Icon: YoutubeSVG   },
-  { label: 'LinkedIn',  href: 'https://linkedin.com',  Icon: LinkedinSVG  },
+  { label: 'YouTube',   href: 'https://www.youtube.com/@MPSTME_SHIRPUR',   Icon: YoutubeSVG   },
+  { label: 'LinkedIn',  href: 'https://www.linkedin.com/company/raw-vision-media/',  Icon: LinkedinSVG  },
 ]
 
 export default function Navbar() {
