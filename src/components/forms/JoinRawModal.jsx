@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { X, ExternalLink } from 'lucide-react'
+import { X } from 'lucide-react'
 import { useTheme } from '../../context/ThemeContext'
 import { formService } from '../../services/formService'
 import { DEPARTMENTS } from '../../utils/constants'
@@ -10,7 +10,7 @@ export default function JoinRawModal({ isOpen, onClose }) {
   const [form, setForm] = useState({
     name: '', email: '', college_email: '', phone: '', year: '', course: '',
     preference1: '', preference2: '', preference3: '',
-    why_join: '', experience: '', creative_drive_link: ''
+    why_join: '', experience: ''
   })
   const [fieldErrors, setFieldErrors] = useState({})
   const [loading, setLoading] = useState(false)
@@ -55,7 +55,8 @@ export default function JoinRawModal({ isOpen, onClose }) {
   const handleSubmit = async (e) => {
     e.preventDefault()
 
-    // Run all field validators
+    // Run all field validators (only for fields that have a value —
+    // email fields are optional, so an empty value skips validation)
     const newErrors = {}
     Object.entries(validators).forEach(([field, validate]) => {
       if (form[field]) {
@@ -74,10 +75,18 @@ export default function JoinRawModal({ isOpen, onClose }) {
       return
     }
 
+    // Send null instead of empty strings for optional fields so
+    // Supabase stores NULL rather than ''
+    const payload = {
+      ...form,
+      email: form.email || null,
+      college_email: form.college_email || null,
+    }
+
     setLoading(true)
     setError('')
     try {
-      await formService.submitJoinApplication(form)
+      await formService.submitJoinApplication(payload)
       setSuccess(true)
     } catch (err) {
       setError(err.message || 'Failed to submit. Try again.')
@@ -162,16 +171,16 @@ export default function JoinRawModal({ isOpen, onClose }) {
                       <FieldError field="name" />
                     </div>
                     <div>
-                      <label className={labelClass}>Email *</label>
+                      <label className={labelClass}>Email</label>
                       <input
                         name="email" type="email" value={form.email} onChange={handleChange} onBlur={handleBlur}
-                        required placeholder="yourname@gmail.com"
+                        placeholder="yourname@gmail.com"
                         className={inputClass('email')}
                       />
                       <FieldError field="email" />
                     </div>
                     <div>
-                      <label className={labelClass}>College Email *</label>
+                      <label className={labelClass}>College Email</label>
                       <input
                         name="college_email" type="email" value={form.college_email} onChange={handleChange} onBlur={handleBlur}
                         placeholder="yourname@nmims.in"
@@ -255,17 +264,6 @@ export default function JoinRawModal({ isOpen, onClose }) {
                         rows={3} placeholder="Any prior experience in photography, videography, design, etc."
                         className={`w-full p-3 border text-sm font-sans bg-transparent outline-none resize-none transition-colors ${isDark ? 'border-gray-600 text-white placeholder-gray-500 focus:border-raw-accent' : 'border-gray-300 text-raw-ink placeholder-gray-400 focus:border-raw-accent'}`}
                       />
-                    </div>
-                    <div>
-                      <label className={labelClass}>Creative Work (Google Drive Link) *</label>
-                      <div className="flex items-center gap-2">
-                        <input
-                          name="creative_drive_link" value={form.creative_drive_link} onChange={handleChange} required
-                          placeholder="https://drive.google.com/..."
-                          className={inputClass('creative_drive_link')}
-                        />
-                        <ExternalLink size={14} className="text-gray-400 flex-shrink-0" />
-                      </div>
                     </div>
                   </div>
                 </div>
