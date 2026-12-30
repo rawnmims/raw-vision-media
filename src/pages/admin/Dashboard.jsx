@@ -1,13 +1,19 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Calendar, Image, Video, Users, FileText, Inbox, TrendingUp, ArrowRight } from 'lucide-react'
+import { Calendar, Users, FileText, Inbox, ArrowRight, Plus } from 'lucide-react'
 import AdminLayout from '../../layouts/AdminLayout'
 import { useTheme } from '../../context/ThemeContext'
 import { supabase } from '../../services/supabase'
 
+// The boolean column in `coverage_requests` that becomes true when a request is ticked.
+// Change this to match your table.
+const COVERAGE_TICK_COLUMN = 'is_read'
+
+const countRows = (table) => supabase.from(table).select('id', { count: 'exact', head: true })
+
 const StatCard = ({ label, value, icon: Icon, to, color = '#C8A96E', isDark }) => (
-  <Link to={to}>
+  <Link to={to} className="block">
     <motion.div
       whileHover={{ y: -2 }}
       className={`p-6 border transition-colors cursor-pointer ${isDark ? 'bg-[#111] border-gray-800 hover:border-gray-600' : 'bg-white border-gray-200 hover:border-gray-400'}`}
@@ -24,48 +30,34 @@ const StatCard = ({ label, value, icon: Icon, to, color = '#C8A96E', isDark }) =
 
 export default function Dashboard() {
   const { isDark } = useTheme()
-  const [stats, setStats] = useState({ events: 0, users: 0, applications: 0, coverage: 0, scrapbook: 0, videos: 0 })
+  // null = not loaded or failed, shown as a dash rather than a misleading 0
+  const [stats, setStats] = useState({ events: null, coverage: null, applications: null, users: null })
 
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const [events, users, applications, coverage, scrapbook, videos] = await Promise.all([
-          supabase.from('events').select('id', { count: 'exact', head: true }),
-          supabase.from('profiles').select('id', { count: 'exact', head: true }),
-          supabase.from('applications').select('id', { count: 'exact', head: true }),
-          supabase.from('coverage_requests').select('id', { count: 'exact', head: true }),
-          supabase.from('scrapbook').select('id', { count: 'exact', head: true }),
-          supabase.from('videos').select('id', { count: 'exact', head: true }),
+        const results = await Promise.all([
+          countRows('events'),
+          // counts unticked rows, including ones where the column is still empty
+          countRows('coverage_requests').not(COVERAGE_TICK_COLUMN, 'is', true),
+          countRows('applications'),
+          countRows('profiles'),
         ])
-        setStats({
-          events: events.count || 0,
-          users: users.count || 0,
-          applications: applications.count || 0,
-          coverage: coverage.count || 0,
-          scrapbook: scrapbook.count || 0,
-          videos: videos.count || 0,
-        })
-      } catch {}
+        results.forEach(({ error }) => error && console.error('Dashboard count failed:', error))
+        const [events, coverage, applications, users] = results.map(({ count, error }) => (error ? null : count))
+        setStats({ events, coverage, applications, users })
+      } catch (error) {
+        console.error('Dashboard count failed:', error)
+      }
     }
     fetchStats()
   }, [])
 
   const cards = [
-    { label: 'Total Events', value: stats.events, icon: Calendar, to: '/admin/events' },
-    { label: 'Registered Users', value: stats.users, icon: Users, to: '/admin/users' },
+    { label: 'Total Events', value: stats.events, icon: Calendar, to: '/admin/events', action: { label: 'Add Event', to: '/admin/events' } },
+    { label: 'New Coverage Requests', value: stats.coverage, icon: Inbox, to: '/admin/coverage' },
     { label: 'Applications', value: stats.applications, icon: FileText, to: '/admin/applications' },
-    { label: 'Coverage Requests', value: stats.coverage, icon: Inbox, to: '/admin/coverage' },
-    { label: 'Scrapbook Photos', value: stats.scrapbook, icon: Image, to: '/admin/scrapbook' },
-    { label: 'Videos', value: stats.videos, icon: Video, to: '/admin/videos' },
-  ]
-
-  const quickActions = [
-    { label: 'Add New Event', to: '/admin/events', icon: Calendar },
-    { label: 'Upload Photos', to: '/admin/scrapbook', icon: Image },
-    { label: 'Add Video', to: '/admin/videos', icon: Video },
-    { label: 'View Applications', to: '/admin/applications', icon: FileText },
-    { label: 'Coverage Requests', to: '/admin/coverage', icon: Inbox },
-    { label: 'Manage Users', to: '/admin/users', icon: Users },
+    { label: 'Registered Users', value: stats.users, icon: Users, to: '/admin/users' },
   ]
 
   return (
@@ -83,28 +75,19 @@ export default function Dashboard() {
         {/* Stats Grid */}
         <div>
           <p className={`font-oswald text-xs tracking-widest uppercase mb-4 ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>Overview</p>
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
-            {cards.map((card, i) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-start">
+            {cards.map(({ action, ...card }, i) => (
               <motion.div key={card.label} initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}>
-                <StatCard {...card} isDark={isDark} />
-              </motion.div>
-            ))}
-          </div>
-        </div>
-
-        {/* Quick Actions */}
-        <div>
-          <p className={`font-oswald text-xs tracking-widest uppercase mb-4 ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>Quick Actions</p>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-            {quickActions.map(({ label, to, icon: Icon }, i) => (
-              <motion.div key={label} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 + i * 0.05 }}>
-                <Link to={to} className={`flex items-center gap-3 p-4 border transition-all group ${isDark ? 'border-gray-800 hover:border-raw-accent bg-[#111]' : 'border-gray-200 hover:border-raw-ink bg-white'}`}>
-                  <Icon size={15} className="text-raw-accent" />
-                  <span className={`font-oswald text-xs tracking-widest uppercase ${isDark ? 'text-gray-300 group-hover:text-white' : 'text-gray-600 group-hover:text-raw-ink'}`}>
-                    {label}
-                  </span>
-                  <ArrowRight size={12} className={`ml-auto opacity-0 group-hover:opacity-100 transition-opacity ${isDark ? 'text-gray-400' : 'text-gray-400'}`} />
-                </Link>
+                <StatCard {...card} value={card.value ?? '—'} isDark={isDark} />
+                {action && (
+                  <Link
+                    to={action.to}
+                    className={`mt-2 flex items-center justify-center gap-2 p-3 border font-oswald text-xs tracking-widest uppercase transition-colors ${isDark ? 'bg-[#111] border-gray-800 text-gray-300 hover:border-raw-accent hover:text-white' : 'bg-white border-gray-200 text-gray-600 hover:border-raw-ink hover:text-raw-ink'}`}
+                  >
+                    <Plus size={14} className="text-raw-accent" />
+                    {action.label}
+                  </Link>
+                )}
               </motion.div>
             ))}
           </div>
