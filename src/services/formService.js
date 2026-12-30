@@ -29,6 +29,15 @@ export const formService = {
     if (error) throw error
     return data || []
   },
+  async setCoverageCovered(id, isCovered) {
+    const { data, error } = await supabase
+      .from('coverage_requests')
+      .update({ is_covered: isCovered })
+      .eq('id', id)
+      .select('id')
+    if (error) throw error
+    if (!data || data.length === 0) throw new Error('Update not permitted. Check the admin update policy on coverage_requests.')
+  },
   async getSettings() {
     const { data, error } = await supabase.from('website_settings').select('*').single()
     if (error) return null
