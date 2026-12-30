@@ -6,8 +6,18 @@ export const formService = {
     if (error) throw error
   },
   async submitCoverageRequest(data) {
-    const { error } = await supabase.from('coverage_requests').insert(data)
-    if (error) throw error
+    let res
+    try {
+      res = await fetch(`${import.meta.env.VITE_API_URL}/api/coverage-requests`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      })
+    } catch {
+      throw new Error('Could not reach the server. Please try again.')
+    }
+    const body = await res.json().catch(() => ({}))
+    if (!res.ok) throw new Error(body.error || 'Submission failed. Please try again.')
   },
   async getApplications() {
     const { data, error } = await supabase.from('applications').select('*').order('created_at', { ascending: false })

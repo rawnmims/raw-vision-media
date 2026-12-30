@@ -6,6 +6,13 @@ import { useTheme } from '../../context/ThemeContext'
 import { formService } from '../../services/formService'
 import { formatDateShort } from '../../utils/helpers'
 
+const formatTime = t => {
+  if (!t) return ''
+  const [h, m] = String(t).split(':')
+  const hr = Number(h)
+  return Number.isNaN(hr) ? t : `${hr % 12 || 12}:${m} ${hr < 12 ? 'AM' : 'PM'}`
+}
+
 export default function CoverageAdmin() {
   const { isDark } = useTheme()
   const [requests, setRequests] = useState([])
@@ -80,6 +87,7 @@ export default function CoverageAdmin() {
               {[
                 { label: 'Venue', value: selected.venue },
                 { label: 'Event Date', value: formatDateShort(selected.date) },
+                { label: 'Event Time', value: formatTime(selected.event_time) },
                 { label: 'Coverage Type', value: selected.coverage_type },
                 { label: 'Contact Person', value: selected.contact_person },
                 { label: 'Contact Email', value: selected.email },
@@ -91,10 +99,12 @@ export default function CoverageAdmin() {
                   <span className={`font-sans text-sm ${isDark ? 'text-white' : 'text-raw-ink'}`}>{item.value || '—'}</span>
                 </div>
               ))}
-              <div>
-                <p className={`font-oswald text-xs tracking-widest uppercase mb-2 ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>Description</p>
-                <p className={`font-serif text-sm leading-relaxed ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>{selected.description || '—'}</p>
-              </div>
+              {selected.description && (
+  <div>
+    <p className={`font-oswald text-xs tracking-widest uppercase mb-2 ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>Description</p>
+    <p className={`font-serif text-sm leading-relaxed ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>{selected.description}</p>
+  </div>
+)}
               {selected.special_requirements && (
                 <div>
                   <p className={`font-oswald text-xs tracking-widest uppercase mb-2 ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>Special Requirements</p>

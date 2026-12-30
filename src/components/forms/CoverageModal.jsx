@@ -8,9 +8,9 @@ import { COVERAGE_TYPES } from '../../utils/constants'
 export default function CoverageModal({ isOpen, onClose }) {
   const { isDark } = useTheme()
   const [form, setForm] = useState({
-    event_name: '', committee: '', venue: '', date: '',
+    event_name: '', committee: '', venue: '', date: '', event_time: '',
     contact_person: '', email: '', phone: '',
-    coverage_type: '', description: '', expected_crowd: '', special_requirements: ''
+    coverage_type: '', expected_crowd: '', special_requirements: ''
   })
   const [fieldErrors, setFieldErrors] = useState({})
   const [loading, setLoading] = useState(false)
@@ -177,6 +177,14 @@ export default function CoverageModal({ isOpen, onClose }) {
                       />
                     </div>
                     <div>
+  <label className={labelClass}>Event Time *</label>
+  <input
+    name="event_time" type="time" value={form.event_time} onChange={handleChange}
+    required
+    className={inputClass('event_time')}
+  />
+</div>
+                    <div>
                       <label className={labelClass}>Expected Crowd Size</label>
                       <input
                         name="expected_crowd" value={form.expected_crowd} onChange={handleChange}
@@ -236,14 +244,6 @@ export default function CoverageModal({ isOpen, onClose }) {
                     Additional Information
                   </h3>
                   <div className="space-y-6">
-                    <div>
-                      <label className={`${labelClass} block mb-2`}>Event Description *</label>
-                      <textarea
-                        name="description" value={form.description} onChange={handleChange} required
-                        rows={3} placeholder="Describe your event briefly..."
-                        className={`w-full p-3 border text-sm font-sans bg-transparent outline-none resize-none transition-colors ${isDark ? 'border-gray-600 text-white placeholder-gray-500 focus:border-raw-accent' : 'border-gray-300 text-raw-ink placeholder-gray-400 focus:border-raw-accent'}`}
-                      />
-                    </div>
                     <div>
                       <label className={`${labelClass} block mb-2`}>Special Requirements</label>
                       <textarea
