@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { Eye, X, Download } from 'lucide-react'
+import { Eye, X, Download, Archive } from 'lucide-react'
 import * as XLSX from 'xlsx'
 import AdminLayout from '../../layouts/AdminLayout'
 import { useTheme } from '../../context/ThemeContext'
@@ -57,13 +57,29 @@ export default function ApplicationsAdmin() {
   const [apps, setApps] = useState([])
   const [loading, setLoading] = useState(true)
   const [selected, setSelected] = useState(null)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [clearing, setClearing] = useState(false)
 
   useEffect(() => {
-    formService.getApplications()
+    formService.getActiveApplications()
       .then(d => setApps(d))
       .catch(() => {})
       .finally(() => setLoading(false))
   }, [])
+
+  const handleClear = async exportFirst => {
+    setClearing(true)
+    try {
+      if (exportFirst) exportToExcel(apps)
+      await formService.archiveApplications(apps.map(a => a.id))
+      setApps([])
+      setConfirmOpen(false)
+    } catch (err) {
+      alert(err.message || 'Could not clear applications. Please try again.')
+    } finally {
+      setClearing(false)
+    }
+  }
 
   const cardBg = isDark ? 'bg-[#111] border-gray-800' : 'bg-white border-gray-200'
   const modalBg = isDark ? 'bg-[#111] text-white border-gray-800' : 'bg-white text-raw-ink border-gray-200'
@@ -71,25 +87,38 @@ export default function ApplicationsAdmin() {
   return (
     <AdminLayout>
       <div className="space-y-6">
-        <div className="flex items-start justify-between gap-4">
+        <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="section-eyebrow mb-1">Recruitment</p>
             <h1 className={`font-display text-3xl font-bold ${isDark ? 'text-white' : 'text-raw-ink'}`}>Applications</h1>
-            <p className={`font-serif text-sm italic mt-1 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>{apps.length} total applications</p>
+            <p className={`font-serif text-sm italic mt-1 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>{apps.length} applications</p>
           </div>
 
           {apps.length > 0 && (
-            <button
-              onClick={() => exportToExcel(apps)}
-              className={`flex items-center gap-2 px-4 py-2 border font-oswald text-xs tracking-widest uppercase transition-colors flex-shrink-0 mt-1
-                ${isDark
-                  ? 'border-gray-700 text-gray-400 hover:border-raw-accent hover:text-white'
-                  : 'border-gray-300 text-gray-500 hover:border-raw-accent hover:text-raw-ink'
-                }`}
-            >
-              <Download size={13} />
-              Export Excel
-            </button>
+            <div className="flex flex-wrap gap-2 mt-1">
+              <button
+                onClick={() => exportToExcel(apps)}
+                className={`flex items-center gap-2 px-4 py-2 border font-oswald text-xs tracking-widest uppercase transition-colors flex-shrink-0
+                  ${isDark
+                    ? 'border-gray-700 text-gray-400 hover:border-raw-accent hover:text-white'
+                    : 'border-gray-300 text-gray-500 hover:border-raw-accent hover:text-raw-ink'
+                  }`}
+              >
+                <Download size={13} />
+                Export Excel
+              </button>
+              <button
+                onClick={() => setConfirmOpen(true)}
+                className={`flex items-center gap-2 px-4 py-2 border font-oswald text-xs tracking-widest uppercase transition-colors flex-shrink-0
+                  ${isDark
+                    ? 'border-gray-700 text-gray-400 hover:border-red-500 hover:text-red-400'
+                    : 'border-gray-300 text-gray-500 hover:border-red-500 hover:text-red-500'
+                  }`}
+              >
+                <Archive size={13} />
+                Clear All
+              </button>
+            </div>
           )}
         </div>
 
@@ -164,6 +193,28 @@ export default function ApplicationsAdmin() {
                   <a href={selected.creative_drive_link} target="_blank" rel="noreferrer" className="font-sans text-sm text-raw-accent underline underline-offset-4 break-all">{selected.creative_drive_link}</a>
                 </div>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {confirmOpen && (
+        <div className="modal-backdrop" onClick={e => e.target === e.currentTarget && !clearing && setConfirmOpen(false)}>
+          <div className={`${modalBg} w-full max-w-md border p-6 sm:p-7`}>
+            <h2 className="font-display text-2xl font-bold mb-2">Clear all applications?</h2>
+            <p className={`font-serif text-sm leading-relaxed mb-6 ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+              This removes {apps.length} application{apps.length === 1 ? '' : 's'} from this screen. Nothing is deleted: they stay saved in Supabase.
+            </p>
+            <div className="flex flex-col gap-3">
+              <button onClick={() => handleClear(true)} disabled={clearing} className="btn-primary w-full justify-center">
+                {clearing ? 'Working...' : 'Export Excel & Clear'}
+              </button>
+              <button onClick={() => handleClear(false)} disabled={clearing} className="btn-ghost w-full justify-center">
+                Clear without exporting
+              </button>
+              <button onClick={() => setConfirmOpen(false)} disabled={clearing} className="btn-ghost w-full justify-center">
+                Cancel
+              </button>
             </div>
           </div>
         </div>

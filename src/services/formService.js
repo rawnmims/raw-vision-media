@@ -24,6 +24,24 @@ export const formService = {
     if (error) throw error
     return data || []
   },
+  async getActiveApplications() {
+  const { data, error } = await supabase
+    .from('applications').select('*')
+    .eq('is_archived', false)
+    .order('created_at', { ascending: false })
+  if (error) throw error
+  return data || []
+  },
+  async archiveApplications(ids) {
+    if (!ids.length) return
+    const { data, error } = await supabase
+      .from('applications')
+      .update({ is_archived: true, archived_at: new Date().toISOString() })
+      .in('id', ids)
+      .select('id')
+    if (error) throw error
+    if (!data || data.length === 0) throw new Error('Update not permitted. Check the admin update policy on applications.')
+  },
   async getCoverageRequests() {
     const { data, error } = await supabase.from('coverage_requests').select('*').order('created_at', { ascending: false })
     if (error) throw error
